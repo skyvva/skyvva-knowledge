@@ -1,35 +1,110 @@
-# SKYVVA code review and issue-finding workflow
+# SKYVVA Issue Finding Workflow and Rules · Version 5
 
-**Dahuy · V4 · 8 December 2026**
+**Team guide · 9 December 2026 · SKYVVA Salesforce, New Agent and SAP Integration Suite (SAP CPI)**
 
-For SKYVVA Salesforce, New Agent and SAP BTP Integration Suite (SAP CPI) reviews.
+Use this guide to review an issue, pull request, commit or developer fix. It includes the reporting rules and both Markdown templates. Anyone with the ticket and relevant evidence can start here.
 
-Use the checklist for a new ticket, a pull request, an individual commit or a developer’s fix. Start a recheck from the latest approved findings for the same repository and ticket. The [report template](#reusable-report-template) is ready to copy into GitHub.
+**New in Version 5** — Every out-of-scope draft identifies the source of the finding. Link the original ticket, the exact developer update and the review where the issue was discovered. Name the related findings and explain what fails independently. If a reference is unavailable, say which one is missing.
 
-## What we check on every review
+[Quick start](#quick-start) · [Ticket scope](#ticket-scope) · [Review checklist](#review-checklist) · [Finding status](#finding-status) · [Handoff](#handoff) · [Review template](#review-template) · [Bug report template](#bug-report-template)
 
-- [ ] **Requirement.** What did the user do, what happened, what should have happened, and which acceptance criteria apply?
-- [ ] **Review history.** Have we read the exact linked comment, previous findings and later QA corrections? Is the comment a fix, a clarification or just a mention?
-- [ ] **Environment.** Do the reported versions match the source, deployed archive, org and saved configuration? Record any discrepancy.
-- [ ] **Working comparison.** Does a valid request reach the intended destination using the same connection, permissions and credentials?
-- [ ] **Actual execution path.** Which UI action, API, mode, adapter and service handled this request? Where does the first incorrect value appear?
-- [ ] **Old and new behavior.** What changed between the parent, proposed fix and target branch? Can the same input expose a regression in an existing flow?
-- [ ] **Related cases.** Which other callers share this code? Check relevant alternate modes, boundaries, missing values, retries and recovery.
-- [ ] **Business result.** Did the intended record, message, file or database row arrive exactly as expected? Check missing data, duplicates, wrong destinations and incorrect status.
-- [ ] **Evidence.** Can another person verify each claim using a pinned source link, test result, sanitized log or transaction ID?
-- [ ] **Version and ownership.** Which product first departs from the agreed behavior? Which builds are confirmed affected, fixed or still unknown?
-- [ ] **Reproduction.** Can a developer reproduce every 🆕 New and ❌ No finding from the report alone? Does every finding row include short test steps?
-- [ ] **Handoff.** Do the six status counts match the unique IDs? Is the next owner clear? Are unexecuted tests marked **Not run**?
+## Quick start
+
+| Step | What to do | What to record |
+| --- | --- | --- |
+| 1. Establish the requirement | Read the original issue, latest developer comment and previous review. | Expected outcome, observed failure, affected build and existing finding IDs. |
+| 2. Follow one transaction | Start with a working example. Change one condition and follow the request to its final result. | First incorrect step, response, saved data and evidence from both sides. |
+| 3. Keep investigating | Check related branches, retries, partial failures and recovery. Resume the original investigation after each discovery. | One finding per distinct cause and a test that distinguishes it from the others. |
+| 4. Choose the ticket | Apply the scope rules below and search for duplicates. | Destination ticket, discovery references and reason for the decision. |
+| 5. Verify the fix | Compare the previous revision, candidate and intended release. Run the original failure and a working comparison. | Source evidence, test outcomes, remaining uncertainty and responsible team. |
+| 6. Deliver the report | Reconcile the six counts and choose the next owner. | One Markdown file per ticket that needs action, with clear posting instructions. |
+
+**Start a review with this request**
+
+> Review [issue or developer comment URL] using SKYVVA Issue Finding Workflow V5. The previous review is [link or file]. The reported setup is [versions and settings]. Keep the review read-only. Preserve finding IDs and titles. Compare the fix with the previous code and follow the entire transaction, including the final result and recovery. Recheck every prior finding. Give each finding a simple example and test steps. Search for duplicate issues. Draft independent bugs separately with the original ticket, exact update, discovery review and related finding IDs. Tell me where to post each file. Include all six counts and the next owner for each complete review.
 
 ### Review boundaries
 
-Keep the review read-only. Draft the report for the user. Posting comments, changing tickets, pushing code or running production tests requires separate authorization. For authorized temporary Salesforce tests, use the designated scratch org, remove the temporary code afterward and verify cleanup. Redact secrets, access tokens, session cookies and sensitive test data.
+Keep the review read-only. Draft Markdown for the reporter. Posting a comment, opening or editing a ticket, pushing code, or testing in production requires explicit authorization. For authorized temporary Salesforce testing, use the designated scratch org, remove temporary code afterward and verify cleanup. Redact credentials, tokens, session cookies, customer data and sensitive identifiers from examples and evidence.
 
-Use one reviewer for straightforward work. When a complex review benefits from parallel investigation, use up to three concurrent reviewers with distinct responsibilities. Verify each contribution against source and consolidate the result into one report.
+Use one reviewer for straightforward work. For complex reviews, up to three reviewers can cover distinct areas. Verify each contribution against the source and combine the evidence by ticket.
 
-### Start a review in a new chat
+## Ticket scope
 
-> Review [GitHub issue, developer comment, PR or commit URL] using this workflow. The previous review is [link or file, if available]. The reported environment is [versions and setup, if known]. Keep the review read-only. Recheck every existing finding, preserve IDs and titles, compare old and new logic, and look for additional root causes. Give developers and QA one Markdown report with source evidence, version history, all six status counts, test steps and the next owner. Keep the findings table unchanged and add one detailed reproduction immediately below it for each 🆕 New and ❌ No finding.
+**Follow the original flow to completion, even after finding a bug.** Check what the user asked the system to do, where the data went, what the caller received and what was actually saved. If a failure interrupts the flow, use a controlled test or a working comparison to inspect later steps. Label any step that remains unverified.
+
+| What you found | Where it belongs | How to count it |
+| --- | --- | --- |
+| Another symptom of a known cause | Add the example and test to the same finding. | Count the cause once. |
+| A second cause breaks the promised outcome, including a regression caused by the fix | Keep it in the original ticket and give it the next available finding ID. | Count it in this review. |
+| An independent failure needs its own correction and acceptance test | Search open and closed issues in the responsible repository. Compare triggers, errors, affected versions and outcomes. | Track it separately from the original ticket. |
+| Another issue already covers this failure | Link the existing ticket. Draft an update there if the evidence adds something. Check whether a closed ticket describes the same regression. | Avoid a duplicate ticket and double counting. |
+| The evidence does not establish a defect or its relationship to the ticket | Record the question, missing evidence and test that would settle it. Resume the original review. | Keep the lead outside confirmed totals. |
+
+**Decision test** — If the original fix worked perfectly, could this same transaction still violate the ticket’s acceptance criteria? If so, keep investigating it here. If a different operation fails independently and needs a different test, track it separately. A shared class, adapter, branch or developer alone does not establish a connection.
+
+### Source references for out-of-scope findings
+
+Put the reference **near the top of the separate draft**, directly under its title. Keep **Test Environment** immediately after **Issue Description**.
+
+| Include | What the reader needs |
+| --- | --- |
+| Original ticket | Repository, number, title and direct issue link. |
+| Developer update | Permanent link to the exact comment, pull request or commit being checked. |
+| Discovery review | Link to the review comment where the investigation took place. If unpublished, give the report filename and date. |
+| Related findings | List only the relevant IDs and describe what each one checks. If none existed, say “Discovered while tracing [step]”. |
+| Scope decision | Explain how to reproduce the independent failure, which original conditions are unnecessary and what separate correction or test is needed. |
+| Destination | Link an existing matching issue, or recommend the repository and a new issue title. Once an issue exists, use its real number. Never invent a ticket number or a link. |
+
+**Preserve history.** If a previously numbered finding moves, mention that ID once in the original scope note with the reason and destination when known. Reserve its number. Keep the old report intact and exclude the moved item from the original table, tests, counts and closure decision. Moving an item does not change its historical status. A newly discovered independent bug gets no finding number on the original ticket.
+
+### What to send the reporter
+
+| Situation | Deliverable | Recommended wording |
+| --- | --- | --- |
+| All findings belong together | One file, `<repo>-<number>-Ticket-Update.md` | **Update [ticket link]** using [filename]. |
+| One independent bug has no matching ticket | The original update and a second file, `<repo>-New-Issue-<short-title>.md` | **Create a new issue for this finding** in [repository]. Include the new-issue link, suggested title, filename and reason. |
+| An independent bug already has a ticket | Original update, plus a separate update if new evidence warrants one | **Update [matching ticket link]** with [filename]. Explain what the new evidence adds. |
+| Several independent bugs need action | One file per destination, grouping symptoms of the same cause | List each filename with the action and destination. Omit empty files. |
+
+Each file must stand on its own. Keep publishing instructions in the handoff to the reporter. Direct the reporter to the appropriate new-issue page for [SKYVVA Salesforce](https://github.com/skyvva/skyvva/issues/new), [New Agent](https://github.com/skyvva/agent/issues/new) or [SAP CPI](https://github.com/skyvva/sapcpi/issues/new). Base QA and closure decisions for the original ticket only on its own findings.
+
+### Worked examples
+
+**Example 1 · A previously numbered finding moves**
+
+In [SAP CPI #56](https://github.com/skyvva/sapcpi/issues/56), F4 belongs with Interface routing. When A and B overlap, A can use B’s destination or reply. F7 concerns how the adapter tells Apache Camel that a step finished. It can occur with one correctly routed request. In the revised #56 report, reserve F7 and count F1–F6. The next in-scope finding would be F8. Keep the [earlier combined review](https://github.com/skyvva/sapcpi/issues/56#issuecomment-7539752779) as history.
+
+**Example 2 · A new independent bug is discovered during a recheck**
+
+Use an opening like this so the reader can understand the separate issue without opening the original discussion.
+
+> **V3 Asynchronous reports success after a partial submission**
+>
+> **Out-of-scope finding from [SAP CPI #48 · Auto Switch ignores Batch Package Size](https://github.com/skyvva/sapcpi/issues/48)**  
+> Found while checking [Chanthai’s update](https://github.com/skyvva/sapcpi/issues/48#issuecomment-7542548876) during the [9 December review](https://github.com/skyvva/sapcpi/issues/48#issuecomment-7543491086). F13 checks whether SKYVVA 2.51.20 reports unsubmitted IDs. F16 checks whether CPI preserves a fallback job ID on 2.52.
+>
+> **Issue Description**  
+> In a direct Asynchronous request for three Accounts, the simulated SKYVVA reply said one message could not be submitted. CPI reported success for the whole request.
+>
+> **Test Environment**  
+> SAP CPI adapter 1.3.1, V3 Asynchronous, configured SKYVVA 2.52.0, JSON. Isolated Java test with simulated HTTP 202 responses. Live CPI and Salesforce checks were not run.
+>
+> **Why separate**  
+> This test needs several messages in a single Asynchronous call. It works without Auto Switch, a Batch basket or a size rejection. Preserving the job ID alone would still leave the warning hidden.
+
+For that review, keep the original 17 findings on #48. Give the separate Asynchronous issue its own steps, expected result, observed result and retest. Search for a matching ticket before recommending a new one.
+
+## Review checklist
+
+For a full review or recheck, work through these six checks. For a short QA update, verify the evidence and ticket scope, then use the [bug report template](#bug-report-template).
+
+- [ ] Identify the user action, expected result, prior findings and exact builds.
+- [ ] Trace the real execution path across the products involved.
+- [ ] Isolate the first incorrect behavior and compare affected versions.
+- [ ] Preserve IDs, explain changed decisions and reconcile the counts.
+- [ ] Give each finding a repeatable test with expected and actual results.
+- [ ] Choose the next owner and identify the evidence needed to proceed.
 
 ## 1. Establish what failed
 
@@ -38,6 +113,19 @@ Use one reviewer for straightforward work. When a complex review benefits from p
 3. **Define one transaction.** Record the entry point, direction, API version, processing mode, authentication method, destination, interface, mapping and a minimal input. State what the user should see and where to check it.
 4. **Identify the actual builds.** Capture package, adapter and Agent versions, patches, installation history and last working combination. Record the previous reviewed commit, current branch head, PR target and relevant release branches using full commit IDs. Use **Unknown** for missing evidence and **Not applicable** with a reason for an unused component.
 5. **Check prerequisites.** Verify the intended org, connection, endpoint, credential alias, permissions and saved settings. Use a known working request with the same credentials. A failed login alone supports an authentication investigation. A mapping finding requires evidence that the request reached the mapping code.
+
+### Field use for new features and enhancements
+
+**Team rule adopted 8 December 2026.** If a new feature or enhancement needs a setting and the target package has no field intended for it, **do not repurpose an unrelated field**. Older SKYVVA patch versions cannot add new fields. Record the limitation and identify a release that can introduce the dedicated field. If that release is undecided, mark it **Unknown**.
+
+| Review situation | Required action |
+| --- | --- |
+| A field already serves the required purpose | Verify its API name, intended meaning and availability in each target version. Confirm existing configurations still behave as before. |
+| An older patch lacks the required field | Flag the feature’s dependency on a new field. Keep the field-dependent change out of that patch. Do not store the setting in an unused field, change a label to disguise reuse or give an existing field a second meaning. |
+| A new change repurposes an unrelated field | Identify the affected field and both meanings. Cite the new read or write and explain the impact. Request a design correction and test that the original value survives saving, processing and upgrading. |
+| The implementation predates this rule | Leave the existing case, field use and prior review decision unchanged. Do not reopen or reclassify it solely because of this rule. Apply the rule to any new enhancement added to that case. |
+
+**Example** — A new retry option needs a Boolean setting. An older patch has only a checkbox for message creation. Keep that checkbox dedicated to message creation. Record the retry option as pending a release that can add its own field. On the supporting release, change each option independently and verify that the other option retains its value and behavior.
 
 ## 2. Trace the transaction across products
 
@@ -88,10 +176,24 @@ Choose the rows that apply to the change. Include one unaffected control for eve
 
 Inspect existing assertions. Check whether a test could pass while records are missing, a wrong endpoint is selected or a failure reason disappears. For intermittent cases, prescribe a controlled delay or injected failure and provide the visible QA symptom.
 
+### Check partial success and recovery
+
+When one request creates several jobs, baskets or records, reconcile each business key. A successful HTTP response, a completed Apex job or an accepted job ID alone cannot establish that every record arrived.
+
+1. **Count the inputs.** Identify each parent, its children and the expected destination. Record the original order.
+2. **Reconcile submission.** Compare the distinct inputs with the accepted, rejected, waiting and uncertain groups. Explain every missing or repeated key. Keep invalid input separate from valid work that was never submitted.
+3. **Reverse the order.** Test success followed by failure, failure followed by success where processing can continue, and two successful paths in both orders. The final reply or error should retain the references needed for recovery.
+4. **Test a lost reply.** If delivery is uncertain, check the destination before replay. Verify that retries select only the intended work. Check for missing, duplicate and empty groups.
+5. **Verify the final outcome.** Match the request, acknowledgements, stored messages, job results and business records. Check both structured output and the error visible to the operator. Verify JSON and XML separately where supported.
+
+**Example** — A job accepts Accounts A and B, while C remains unsubmitted. Record two accepted and one outstanding. Confirm whether A and B finished processing separately. If the response gives only the number outstanding, record the count and explain that the specific ID still needs reconciliation.
+
 ## 4. Preserve finding numbers and decisions
 
+### Finding status
+
 - Keep the original number and title of every in-scope finding, including resolved items. Group symptoms with the same cause. Assign a new number only for a separately actionable cause, starting after the highest historical number.
-- List out-of-scope IDs once in a scope note. Reserve their numbers and exclude them from active rows, tests and totals.
+- If a previously numbered finding moves to another ticket, mention its ID once in the original scope note and explain why. Link the destination when known. Reserve the ID, preserve the earlier report and exclude the item from active rows, tests, counts and closure decisions. A move is a change of scope. Keep the historical status unchanged. Assign newly discovered independent bugs only to their own ticket.
 - Give each in-scope finding exactly one status. For a recheck, record the prior status, the developer’s reason, independent evidence and the remaining action. When evidence is missing, label the last known decision **carried forward** and name the missing check.
 - Record an inadequate regression test under the related finding unless it has an independent impact. Link the assertion and explain which incorrect result it would accept.
 
@@ -124,7 +226,21 @@ Every finding row includes **QA** or **Developer**, short numbered steps, the tr
 - **Coverage** — Start with the original failure and an unaffected control. Where applicable, check empty values, boundaries, one and many records, reversed order, retries, reprocessing and duplicate prevention.
 - **Verification** — Compare actual content and relationships. For staged messages, check business messages separately from technical parents. For asynchronous work, follow the job through the final observable outcome.
 - **Developer tests** — Specify controlled timing, simulated outages or injected responses where needed. Explain which paths a mock bypasses. For service changes, verify the installed service identity, account, permissions, paths and port. Check that a restart completes and activates the intended settings.
-- **Execution** — Record **Passed**, **Failed** or **Not run** for each scenario and environment. For unexecuted cases, identify the missing build, setup or verification. Attach sanitized evidence and a timestamp or correlation ID.
+- **Execution** — Record **✅ Passed**, **❌ Failed** or **⚪ Not run** for each scenario and environment. For unexecuted cases, identify the missing build, setup or verification. Attach sanitized evidence and a timestamp or correlation ID.
+
+### Make the explanation understandable without the code
+
+Write in plain language. Start with the user action and consequence. Put **Test Environment** immediately after **Issue Description**. Explain any internal signal in terms of what QA can observe. Give a working example, change one thing, and use the same names through the expected and actual results.
+
+For a transport, show the source org and version first, then the target org and version. For example, **SKYVVA 2.48 → 2.50 scratch org** describes the direction. Record exact patch numbers if known. Distinguish a reporter’s screenshots from your own tests. Quote the relevant error exactly, label any truncation, and remove secrets. Include a workaround only when it has been verified.
+
+**Example of a clear finding**
+
+| Finding | Severity | Status | Test steps | Expected result | Actual result / failure sign |
+| --- | --- | --- | --- | --- | --- |
+| F4. Overlapping bypass requests can use another Interface or receive each other’s response | High | ❌ No | **Developer** 1. Send A, then B, on the same service.<br>2. Pause A after selecting its destination, finish B, then resume A.<br>3. Compare each key, Interface and reply. | A keeps Interface A and Reply A. B keeps Interface B and Reply B. | In the isolated #56 test, sequential calls passed. With overlap, A’s data could target B. Live delivery was not tested. |
+
+This row illustrates the format. A full report also gives the detailed reproduction below the table. When asked for only selected findings, preserve their original numbers, exact titles and statuses and include enough setup to make the excerpt usable.
 
 ### Developer instructions for every 🆕 New and ❌ No finding
 
@@ -160,44 +276,58 @@ Record starting and target builds, the companion versions held fixed, and the su
 | New Agent | Use a clean configuration and database where applicable. Register, connect and run the job. | Retain the database and settings. Verify registration, connections, schedules, service recovery and the Salesforce result. |
 | SAP CPI | Deploy the target adapter archive, configure a new channel and verify the destination and business result. | Replay the original deployed iFlow with its saved settings, aliases, mapping and payload shape. Record any required redeployment or reconfiguration separately. |
 
-## 6. Decide the handoff
+## 6. Decide the next owner
 
-For a completed review, put one overall status immediately below the title.
+### Handoff
+
+For each completed review, put one overall status immediately below the title. Decide readiness separately for each ticket using only its own findings.
 
 | Overall status | Decision rule | Next action |
 | --- | --- | --- |
 | 🟢 Overall Status — Ready to QA | Zero findings after a complete review, or only ✅ Yes, 🤝 Agreed and 🟡 Pending QA. | QA starts with pending checks, then verifies corrections and the relevant fresh-install and upgrade cases. |
 | 🔴 Overall Status — Developer Review and Fixes Required | At least one ❌ No, 🆕 New or ⛔ Rejected. | List each blocking ID, owner, correction or disputed decision, required evidence and retest. |
 
-When essential source evidence is missing, mark the review **Incomplete** and list what is needed to finish. Count all six statuses, including zeros. The sum must equal the number of unique in-scope findings. Count only **✅ Yes** as fixed. Track QA execution, release approval and ticket closure independently.
+When essential source evidence is missing, mark the review **Incomplete** and list what is needed to finish. Withhold the green or red handoff until the evidence supports a decision. Count all six statuses, including zeros. The sum must equal the number of unique in-scope findings. Count only **✅ Yes** as fixed. Track QA execution, release approval and ticket closure independently.
 
 ### Final verification before delivery
 
+- [ ] Confirm the correct branch, exact build, environment and baseline. Check that the test archive contains the reviewed changes.
+- [ ] Confirm that the original flow was followed to the final saved result and reply, or name what prevented verification.
+- [ ] Check new features for field compatibility and leave unchanged legacy cases as they are.
 - [ ] Place the overall status immediately below the report title. State the next owner and the blocking IDs or first QA test.
 - [ ] Keep each in-scope number and title once in the main table. Reserve excluded IDs. Use all six emoji labels and include zero counts.
 - [ ] Verify every row has a tester, numbered actions, expected result and observed result or predicted failure sign.
+- [ ] Can a reader unfamiliar with the code explain the example, identify the one condition that changed and tell which results came from a live test? Check that each detailed finding places Test Environment directly after Issue Description.
 - [ ] Match each 🆕 New and ❌ No ID to exactly one detailed section in the same order. Include a working control, sample data, trigger, correction, retest and cleanup.
 - [ ] Explain developer decisions, unresolved evidence and version gaps. Distinguish the reported incident from related risks.
 - [ ] Check source links, test evidence and redactions. Keep runtime results separate from fix status, merge, deployment and release approval.
-- [ ] Deliver one Markdown report for developers and QA. Use the same body for the full chat version and the downloadable file. For a link-only handoff, give the same overall status and next action.
+- [ ] Verify that every independent bug has a duplicate check, source ticket, developer update, discovery review, related IDs where available, scope explanation and clear destination. Ensure the original ticket can be assessed without resolving an unrelated bug.
+- [ ] Deliver one Markdown file per ticket needing action. Label each link with the action to take and the destination. For a new ticket, explicitly tell the reporter to create a new issue for that finding. When showing the full text in chat, match the file.
 
 ---
 
-## Reusable report template
+## Review template
 
-Copy from the next heading through the end. Replace bracketed text, choose one overall status and repeat the finding row for each in-scope ID. Use the same Markdown body for the chat and download. In GitHub’s Write tab, paste the Markdown directly without enclosing the report in a code block.
+Use for a code review or fix recheck. Copy only the contents of the block. Replace placeholders, choose the overall status from section 6, and remove unused instructions. Give each in-scope finding one row. When pasting into GitHub’s **Write** tab, omit the outer Markdown fence.
 
+````markdown
 # [Repository and issue number] · [Short title] · [Review date]
 
 ## [Overall status from section 6]
 
 **Next owner** — [Team or person, blocking IDs or first QA test, and required evidence]
 
-**Reported issue** — [User action, symptom, expected behavior and impact]
+**Issue Description** — [User action, symptom, expected behavior and impact in everyday language]
+
+**Test Environment** — [Builds, relevant settings, source and target if applicable, and whether checks were live, simulated or source-only.]
 
 **Evidence** — [Ticket, exact developer comment, prior report, PR, target and head commits, package and adapter builds]
 
-**Scope and execution** — [Direction, applicable products, excluded IDs and reasons, controls, tests run, mocks and missing evidence]
+**Scope and execution** — [Direction, applicable products, controls, tests run, mocks and missing evidence.]
+
+**Scope note** — [Only if needed. Identify any previously assigned ID moved out of scope once. Explain why and link the destination or name the separate draft. Exclude it from the original totals and closure decision.]
+
+**Field compatibility for new features and enhancements** — [If applicable, record the setting, intended field API name or missing field, target patch restriction, eligible release or Unknown, and how existing values and behavior are preserved. Omit this line for unchanged legacy cases.]
 
 ### Findings summary
 
@@ -223,9 +353,11 @@ Copy from the next heading through the end. Replace bracketed text, choose one o
 
 #### F[ID] · [Exact original title]
 
-**User impact** — [What the user does, the visible problem and the business consequence.]
+**Issue Description** — [What happened and why it matters. Explain any internal signal in plain language.]
 
-**Test owner and build** — [QA or Developer, product owner, source revision, installed versions, fresh install or upgrade and prior state.]
+**Test Environment** — [QA or Developer, product owner, build, installed versions, mode, relevant settings, prior state and type of evidence. Reference shared setup if applicable.]
+
+**Simple example** — [Name the sample inputs. Show what works and what happens when one condition changes.]
 
 **Previous fix** — [For ❌ No, link the update and describe the remaining failure. For 🆕 New, identify the newly discovered trigger.]
 
@@ -237,7 +369,7 @@ Copy from the next heading through the end. Replace bracketed text, choose one o
 
 **Test data** — [Paste the minimal working input and failing input in fenced code blocks. Include mapping pairs, example keys, method, path, required headers and the environment-specific values to replace.]
 
-##### Reproduce the issue
+##### Steps to reproduce — [QA or Developer]
 
 1. [Run the working control. Give the action, where to look and what should appear.]
 2. [Reset the test state or use a fresh key. Identify the one variable that changes.]
@@ -249,6 +381,8 @@ Copy from the next heading through the end. Replace bracketed text, choose one o
 | Working control | [Exact values and counts] | [Observed result or missing check] | [Passed, Failed or Not run, environment and ID] |
 | Defect trigger | [Correct behavior under the trigger] | [Exact error, incorrect values or missing output] | [Evidence type, status and ID] |
 | Candidate retest | [Trigger succeeds and control still works] | [Observed result or outstanding check] | [Build, status and evidence] |
+
+**QA check** — [Where QA can verify the result. Identify any behavior that needs a controlled developer test and any unconfirmed impact.]
 
 **Cause and required fix** — [Why the trigger causes the symptom, the first incorrect decision, responsible product, pinned class and method, and behavior to correct.]
 
@@ -282,3 +416,66 @@ Copy from the next heading through the end. Replace bracketed text, choose one o
 ### Recommendation
 
 [State who acts next, which findings block handoff, what must change or be decided, and which checks will establish the result. Record any unconfirmed leads separately.]
+````
+
+## Bug report template
+
+Use for a standalone issue or a short QA update. For an independent bug found during a review, keep the reference block. Omit it for an unrelated first-hand report. For an existing ticket, lead with the new observation and keep the environment concise. For a single system, replace the two environment rows with one. Use **Unknown** for essential missing details.
+
+````markdown
+# [Feature] — [What fails and when]
+
+**Out-of-scope finding from [repository #number · original title](ORIGINAL_ISSUE_URL)**
+
+Discovered while checking [developer update](UPDATE_URL) during [review and date](REVIEW_URL). [Name the related finding IDs and state what each checks. If the review is unpublished, use the report filename and date.]
+
+### Issue Description
+
+[What the user did, what went wrong and why it matters.]
+
+### Test Environment
+
+| Environment | Product and version | Relevant settings |
+| --- | --- | --- |
+| Source [org or system type] | [Version, patch and build] | [Mode, interface, mapping or connection] |
+| Target [org or system type] | [Version, patch and build] | [Expected destination and relevant settings] |
+
+**Evidence type** — [Reporter observation, source review, isolated test or live QA. Name simulated dependencies and missing checks.]
+
+### Why this belongs in a separate ticket
+
+[State the independent trigger and expected result. Explain why the original fix would leave this failure in place. Omit this section for an ordinary ticket update.]
+
+### Simple example
+
+[Give one small input. Show what works and what changes when it fails.]
+
+### Steps to reproduce — [QA or Developer]
+
+1. [Open the feature, enter the settings and verify a working case.]
+2. [Change one condition. Include a minimal payload, timing or simulated error when needed.]
+3. [Repeat the action and inspect the specific screen, response, log or record by key.]
+
+**Expected result** — [Exact count, destination, status and values.]
+
+**Actual result** — [Observed behavior and error text. Label any unexecuted test and separate predicted impact.]
+
+| Scenario | Result | Evidence |
+| --- | --- | --- |
+| Working control | [✅ Passed, ❌ Failed or ⚪ Not run] | [Build and evidence or missing check] |
+| Defect trigger | [✅ Passed, ❌ Failed or ⚪ Not run] | [Exact difference, count and evidence] |
+
+**Impact** — [Who is affected, what was confirmed and what remains unknown.]
+
+**Evidence and version history** — [Sanitized log or screenshot, pinned source locations, earliest confirmed affected build and last working version if known.]
+
+**Workaround** — [Include only if tested successfully.]
+
+**Developer request** — [Name the responsible team, correction or decision needed and behavior to preserve.]
+
+**QA retest** — [Repeat the control and trigger, check the final business result and duplicates, collect identifiers and undo test-only changes.]
+````
+
+---
+
+**Access note** — The linked examples may require GitHub repository access. All workflow rules and templates are included in this file.
