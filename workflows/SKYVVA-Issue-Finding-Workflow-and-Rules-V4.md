@@ -1,12 +1,14 @@
-# SKYVVA Issue Finding Workflow and Rules · Version 5
+# SKYVVA Issue Finding Workflow and Rules · Version 6
 
-**Team guide · 9 December 2026 · SKYVVA Salesforce, New Agent and SAP Integration Suite (SAP CPI)**
+**Team guide · 11 December 2026 · SKYVVA Salesforce, New Agent and SAP Integration Suite (SAP CPI)**
 
 Use this guide to review an issue, pull request, commit or developer fix. It includes the reporting rules and both Markdown templates. Anyone with the ticket and relevant evidence can start here.
 
-**New in Version 5** — Every out-of-scope draft identifies the source of the finding. Link the original ticket, the exact developer update and the review where the issue was discovered. Name the related findings and explain what fails independently. If a reference is unavailable, say which one is missing.
+**New in Version 6** — Every original ticket update and standalone finding shows separate fresh-install and upgrade test cases. The handoff states what ran on each path and what QA still needs. Use the two paths to discover deployment-specific failures as well as retest existing findings.
 
-[Quick start](#quick-start) · [Ticket scope](#ticket-scope) · [Review checklist](#review-checklist) · [Finding status](#finding-status) · [Handoff](#handoff) · [Review template](#review-template) · [Bug report template](#bug-report-template)
+**Carried forward from Version 5** — Every out-of-scope draft identifies the source of the finding. Link the original ticket, the exact developer update and the review where the issue was discovered. Name the related findings and explain what fails independently. If a reference is unavailable, say which one is missing.
+
+[Fresh installation and upgrade testing rules](#how-to-find-installation-and-upgrade-issues) · [Quick start](#quick-start) · [Ticket scope](#ticket-scope) · [Review checklist](#review-checklist) · [Finding status](#finding-status) · [Handoff](#handoff) · [Review template](#review-template) · [Bug report template](#bug-report-template)
 
 ## Quick start
 
@@ -16,12 +18,12 @@ Use this guide to review an issue, pull request, commit or developer fix. It inc
 | 2. Follow one transaction | Start with a working example. Change one condition and follow the request to its final result. | First incorrect step, response, saved data and evidence from both sides. |
 | 3. Keep investigating | Check related branches, retries, partial failures and recovery. Resume the original investigation after each discovery. | One finding per distinct cause and a test that distinguishes it from the others. |
 | 4. Choose the ticket | Apply the scope rules below and search for duplicates. | Destination ticket, discovery references and reason for the decision. |
-| 5. Verify the fix | Compare the previous revision, candidate and intended release. Run the original failure and a working comparison. | Source evidence, test outcomes, remaining uncertainty and responsible team. |
+| 5. Verify the fix | Compare the previous revision, candidate and intended release. Run the original failure and a working comparison. | Source evidence, fresh-install and upgrade results, remaining uncertainty and responsible team. |
 | 6. Deliver the report | Reconcile the six counts and choose the next owner. | One Markdown file per ticket that needs action, with clear posting instructions. |
 
 **Start a review with this request**
 
-> Review [issue or developer comment URL] using SKYVVA Issue Finding Workflow V5. The previous review is [link or file]. The reported setup is [versions and settings]. Keep the review read-only. Preserve finding IDs and titles. Compare the fix with the previous code and follow the entire transaction, including the final result and recovery. Recheck every prior finding. Give each finding a simple example and test steps. Search for duplicate issues. Draft independent bugs separately with the original ticket, exact update, discovery review and related finding IDs. Tell me where to post each file. Include all six counts and the next owner for each complete review.
+> Review [issue or developer comment URL] using SKYVVA Issue Finding Workflow V6. The previous review is [link or file]. The reported setup is [versions and settings]. Keep the review read-only. Preserve finding IDs and titles. Compare the fix with the previous code and follow the entire transaction, including the final result and recovery. Recheck every prior finding. Give each finding a simple example, fresh-install and retained-upgrade tests, and separate execution results in the file and handoff. Search for duplicate issues. Draft independent bugs separately with the original ticket, exact update, discovery review and related finding IDs. Tell me where to post each file. Include all six counts and the next owner for each complete review.
 
 ### Review boundaries
 
@@ -67,7 +69,7 @@ Put the reference **near the top of the separate draft**, directly under its tit
 | An independent bug already has a ticket | Original update, plus a separate update if new evidence warrants one | **Update [matching ticket link]** with [filename]. Explain what the new evidence adds. |
 | Several independent bugs need action | One file per destination, grouping symptoms of the same cause | List each filename with the action and destination. Omit empty files. |
 
-Each file must stand on its own. Keep publishing instructions in the handoff to the reporter. Direct the reporter to the appropriate new-issue page for [SKYVVA Salesforce](https://github.com/skyvva/skyvva/issues/new), [New Agent](https://github.com/skyvva/agent/issues/new) or [SAP CPI](https://github.com/skyvva/sapcpi/issues/new). Base QA and closure decisions for the original ticket only on its own findings.
+Each independent cause gets its own Markdown file with a GitHub title. Once a destination is known, give the reporter a short return reference pairing the original finding ID and title with its verified URL. Until then use a clearly marked placeholder outside the copy-ready issue body. Each file must stand on its own. Keep publishing instructions in the handoff to the reporter. Direct the reporter to the appropriate new-issue page for [SKYVVA Salesforce](https://github.com/skyvva/skyvva/issues/new), [New Agent](https://github.com/skyvva/agent/issues/new) or [SAP CPI](https://github.com/skyvva/sapcpi/issues/new). Base QA and closure decisions for the original ticket only on its own findings.
 
 ### Worked examples
 
@@ -103,7 +105,7 @@ For a full review or recheck, work through these six checks. For a short QA upda
 - [ ] Trace the real execution path across the products involved.
 - [ ] Isolate the first incorrect behavior and compare affected versions.
 - [ ] Preserve IDs, explain changed decisions and reconcile the counts.
-- [ ] Give each finding a repeatable test with expected and actual results.
+- [ ] Give each finding a repeatable test with expected and actual results. Compare fresh installation with an upgrade of a working installation. Report any newly evidenced defect using the scope rules.
 - [ ] Choose the next owner and identify the evidence needed to proceed.
 
 ## 1. Establish what failed
@@ -143,6 +145,10 @@ Read the surrounding code, callers, guards and fallback paths. Trace the first i
 For each claim, link the exact **repository, full commit SHA, file, class, method and line range**. Use a permanent link such as `https://github.com/skyvva/<repo>/blob/<full-sha>/<path>#L10-L25`. Refresh the evidence for a recheck. Reuse the pinned evidence for a formatting-only request.
 
 Assign the fix to the component where the first incorrect behavior occurs. For shared defects, specify each team’s action. For configuration problems, identify the setting and responsible operator. If ownership is uncertain, write **Undetermined** and name the check that will resolve it.
+
+### SAP CPI configuration metadata
+
+For each SAP CPI finding, check the descriptor for the reviewed direction and version. For 1.3, use `metadata-receiver-1.3.xml` for a receiver and `metadata-sender-1.3.xml` for a sender. Inspect both when the reported flow crosses both. Trace the field’s edit conditions, allowed values, default, required state and parameterization from the descriptor to the runtime operation. On an upgrade, capture whether a saved value was absent, blank, defaulted or retained and what actually reached the adapter. Distinguish deployment parameters from runtime expressions. Cite the pinned descriptor and consumer, then verify the failure with a supported configuration before counting it.
 
 ### Which additional cases to test
 
@@ -276,6 +282,19 @@ Record starting and target builds, the companion versions held fixed, and the su
 | New Agent | Use a clean configuration and database where applicable. Register, connect and run the job. | Retain the database and settings. Verify registration, connections, schedules, service recovery and the Salesforce result. |
 | SAP CPI | Deploy the target adapter archive, configure a new channel and verify the destination and business result. | Replay the original deployed iFlow with its saved settings, aliases, mapping and payload shape. Record any required redeployment or reconfiguration separately. |
 
+### How to find installation and upgrade issues
+
+Use the same target build, supported operation, input shape and companion versions for both paths. Record the build identifier or archive checksum where the version label alone cannot distinguish builds.
+
+1. **Fresh installation.** Start with the affected component absent. Install the target and configure a new interface or channel. Record defaults and effective values. Run a working control, then change the one condition that triggers the finding. Check what the destination saved and what the caller saw.
+2. **Upgrade.** On the same existing installation, record a successful baseline on the starting build. Capture the saved configuration and relevant data. Upgrade to the same target used in the fresh test. Rerun using the retained settings before opening and resaving fields, recreating the channel or applying a workaround. Use equivalent inputs with distinct test keys. Record any migration or redeployment required by the supported procedure.
+3. **Compare the evidence.** If only the upgraded installation fails, inspect the saved configuration, migration and retained state. If only the fresh installation fails, inspect defaults, initialization and required setup. If both fail, trace the common path. A difference identifies where to investigate. Confirm the cause and business impact before assigning a finding.
+4. **Handle restart and pending work explicitly.** Where recovery is relevant, run an uninterrupted control and an interrupted case on each installation path. Capture what was accepted before the interruption and reconcile the final records after recovery. If work may cross the upgrade itself, record that sequence as a distinct case and check the supported rollout policy.
+5. **Report at finding level.** Put a visible **Fresh installation and upgrade testing** table in the original update and every standalone draft. Give each applicable path a test ID and finding ID, tester, starting and target builds, retained state, steps, expected and actual results, execution status and linked evidence. Several findings may share a test if their IDs and assertions are explicit. Use **Not applicable** with a reason where a path is outside the transaction.
+6. **State both results in the handoff.** Use **Passed**, **Failed** or **Not run** for each test. For **Not run**, name the missing environment, archive or result. Keep source review, isolated simulation and live deployment evidence identifiable. A restart on the same build is a restart test. Upgrade evidence also requires a recorded build transition and a baseline.
+
+Apply the usual ticket scope rule to a confirmed installation or upgrade defect. A defect that breaks the original acceptance criterion stays on that ticket. An independent cause gets its own linked draft. Fresh and upgrade failures with the same cause share one finding ID.
+
 ## 6. Decide the next owner
 
 ### Handoff
@@ -296,7 +315,7 @@ When essential source evidence is missing, mark the review **Incomplete** and li
 - [ ] Check new features for field compatibility and leave unchanged legacy cases as they are.
 - [ ] Place the overall status immediately below the report title. State the next owner and the blocking IDs or first QA test.
 - [ ] Keep each in-scope number and title once in the main table. Reserve excluded IDs. Use all six emoji labels and include zero counts.
-- [ ] Verify every row has a tester, numbered actions, expected result and observed result or predicted failure sign.
+- [ ] Verify every row has a tester, numbered actions, expected result and observed result or predicted failure sign. Check the original update and each standalone draft for separate fresh-install and upgrade results. Repeat both execution statuses in the chat handoff.
 - [ ] Can a reader unfamiliar with the code explain the example, identify the one condition that changed and tell which results came from a live test? Check that each detailed finding places Test Environment directly after Issue Description.
 - [ ] Match each 🆕 New and ❌ No ID to exactly one detailed section in the same order. Include a working control, sample data, trigger, correction, retest and cleanup.
 - [ ] Explain developer decisions, unresolved evidence and version gaps. Distinguish the reported incident from related risks.
@@ -406,12 +425,12 @@ Use for a code review or fix recheck. Copy only the contents of the block. Repla
 | --- | --- | --- | --- | --- | --- | --- |
 | [ID] | [Reported combination] | [Build or Unknown] | [Proven boundary] | [Per branch] | [Release, branch only, Unknown or Not applicable] | [Change, source and missing comparison] |
 
-### Installation and regression tests
+### Fresh installation and upgrade testing
 
-| Test ID | Finding | Product and scenario | Starting → target build and fixed companions | Setup and numbered steps | Expected result | Actual result and evidence |
-| --- | --- | --- | --- | --- | --- | --- |
-| TC-01 | [ID] | [Product] · Fresh install | Absent → [build] | 1. [Configure.] 2. [Run.] 3. [Verify.] | [Business result] | [Passed, Failed or Not run, plus evidence or missing check] |
-| TC-02 | [ID] | [Product] · Upgrade | [Working build] → [target] | 1. [Capture baseline.] 2. [Upgrade.] 3. [Replay and compare.] | [Retained settings and result] | [Execution status, IDs and observed difference] |
+| Test ID and finding | Installation path and versions held fixed | Numbered actions | Expected result | Execution, actual result and evidence |
+| --- | --- | --- | --- | --- |
+| FI-01 · [F-ID] | Fresh installation, absent → [target build]. Companion [version]. | 1. Install and configure the target. 2. Verify the control. 3. Apply the finding’s trigger and inspect the destination. | [Exact supported result and record counts.] | [Passed / Failed / Not run. Give observed result and IDs, or the missing evidence.] |
+| UP-01 · [F-ID] | Upgrade, [working build] → [same target build]. Companion [same version]. | 1. Record a working baseline and saved settings. 2. Upgrade the existing installation. 3. Replay the control and trigger with fresh keys while retaining configuration. | [Expected retained settings, records and business outcome.] | [Passed / Failed / Not run. Give observed result and IDs, or the missing evidence.] |
 
 ### Recommendation
 
@@ -473,7 +492,14 @@ Discovered while checking [developer update](UPDATE_URL) during [review and date
 
 **Developer request** — [Name the responsible team, correction or decision needed and behavior to preserve.]
 
-**QA retest** — [Repeat the control and trigger, check the final business result and duplicates, collect identifiers and undo test-only changes.]
+### Fresh installation and upgrade testing
+
+| Test ID and finding | Installation path and versions held fixed | Numbered actions | Expected result | Execution, actual result and evidence |
+| --- | --- | --- | --- | --- |
+| FI-01 · [F-ID] | Fresh installation, absent → [target build]. Companion [version]. | 1. Install and configure the target. 2. Verify the control. 3. Apply the finding’s trigger and inspect the destination. | [Exact supported result and record counts.] | [Passed / Failed / Not run. Give observed result and IDs, or the missing evidence.] |
+| UP-01 · [F-ID] | Upgrade, [working build] → [same target build]. Companion [same version]. | 1. Record a working baseline and saved settings. 2. Upgrade the existing installation. 3. Replay the control and trigger with fresh keys while retaining configuration. | [Expected retained settings, records and business outcome.] | [Passed / Failed / Not run. Give observed result and IDs, or the missing evidence.] |
+
+**QA retest** — [Name the tester. Run the control and trigger on each applicable path. Reconcile destination records and duplicates by key, record evidence and undo test-only changes.]
 ````
 
 ---
